@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-DOS | Intuitive Device OS Assistant</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at center, #111827 0%, #030712 100%);
+      color: #f3f4f6;
+    }
+    .space-grotesk {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .mono-code {
+      font-family: 'Fira Code', monospace;
+    }
+    /* Blur panels and dynamic glass effects */
+    .glass-dark {
+      background: rgba(17, 24, 39, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-light {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .glass-button {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: all 0.2s ease;
+    }
+    .glass-button:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    /* Animated Glowing Orb */
+    .orb-glow {
+      box-shadow: 0 0 35px 12px rgba(59, 130, 246, 0.35), 0 0 70px 20px rgba(139, 92, 246, 0.25);
+      background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+      animation: orbPulse 3s infinite alternate;
+    }
+    @keyframes orbPulse {
+      0% { transform: scale(1); box-shadow: 0 0 30px 10px rgba(59, 130, 246, 0.35), 0 0 60px 15px rgba(139, 92, 246, 0.25); }
+      100% { transform: scale(1.08); box-shadow: 0 0 45px 20px rgba(59, 130, 246, 0.45), 0 0 90px 30px rgba(147, 51, 234, 0.35); }
+    }
+    /* Voice Wave Simulator pulsing pillars */
+    .wave-bar {
+      animation: waveMovement 1.2s ease-in-out infinite alternate;
+    }
+    @keyframes waveMovement {
+      0% { height: 10%; }
+      100% { height: 100%; }
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(17, 24, 39, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9px;
+    }
+    /* Shimmer keyframes for premium layouts */
+    .premium-shimmer {
+      background: linear-gradient(90deg, transparent, rgba(234, 179, 8, 0.15), transparent);
+      background-size: 200% 100%;
+      animation: shimmerEffect 2.5s infinite linear;
+    }
+    @keyframes shimmerEffect {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+  </style>
+</head>
+<body class="overflow-x-hidden min-h-screen flex flex-col items-center justify-center p-0 md:p-6 select-none">
+
+  <!-- Desktop mock shell wrapper: Centers phone viewport on desktop, full-width on mobile -->
+  <div class="relative w-full max-w-md md:h-[840px] md:rounded-[48px] md:border-[10px] md:border-slate-800 md:shadow-2xl overflow-hidden glass-dark flex flex-col" id="phone-container">
+    
+    <!-- Real-time Android Status Bar -->
+    <div class="flex justify-between items-center px-6 py-2.5 bg-gray-950/40 text-xs tracking-wider border-b border-white/5 z-40">
+      <div class="flex items-center gap-2">
+        <span class="font-medium" id="status-time">12:00 PM</span>
+        <i class="fa-solid fa-satellite-dish text-sky-400 text-[10px]"></i>
+        <span class="text-[9px] px-1 bg-sky-500/20 text-sky-400 rounded-sm font-semibold uppercase">5G</span>
+      </div>
+      
+      <!-- Top speaker speaker/camera cutout (Visual Android Polish) -->
+      <div class="hidden md:block w-24 h-4 bg-slate-900 absolute left-1/2 -translate-x-1/2 top-1.5 rounded-full border border-slate-800/80"></div>
+      
+      <div id="status-icons" class="flex items-center gap-2">
+        <span id="premium-badge" class="hidden text-[10px] bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 px-1.5 py-0.5 rounded-full font-bold shadow-md">
+          <i class="fa-solid fa-crown mr-1"></i>PRO
+        </span>
+        <i class="fa-solid fa-wifi text-neutral-300"></i>
+        <i class="fa-solid fa-signal text-neutral-300"></i>
+        <div class="flex items-center gap-1">
+          <i class="fa-solid fa-battery-three-quarters text-neutral-300" id="battery-icon"></i>
+          <span id="statusBar-battery-text" class="text-[9px] font-medium text-neutral-300">80%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Android Content Stage -->
+    <div class="flex-1 flex flex-col relative overflow-hidden bg-gradient-to-b from-gray-950 via-slate-950 to-neutral-950">
+      
+      <!-- AUTHENTICATION VIEW COVER (overlay if not logged in) -->
+      <div id="auth-overlay" class="absolute inset-0 bg-slate-950/95 z-50 flex flex-col items-center justify-center p-6 text-center transition-all duration-300">
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-blue-600 to-purple-600 flex items-center justify-center mb-6 shadow-xl relative overflow-hidden">
+          <i class="fa-solid fa-microchip text-4xl text-white"></i>
+          <div class="absolute inset-0 bg-white/10 premium-shimmer"></div>
+        </div>
+        <h1 class="space-grotesk text-3xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">AI-DOS OS</h1>
+        <p class="text-sm text-neutral-400 mt-2 max-w-sm px-4">
+          Unleash the power of the next-generation Artificial Intelligence Mobile Operating System and automation kernel.
+        </p>
+        
+        <!-- Interactive authentication trigger triggers actual secure popup -->
+        <button id="btn-login" class="mt-8 relative px-6 py-3.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold rounded-2xl w-full max-w-xs shadow-lg shadow-purple-900/30 flex items-center justify-center gap-3 active:scale-95 transition-transform duration-100">
+          <i class="fa-brands fa-google text-lg"></i>
+          <span>Boot via Authenticator</span>
+        </button>
+        <div class="mt-4 flex items-center gap-2">
+          <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+          <span class="text-[11px] uppercase tracking-widest text-emerald-400 font-semibold">Ready to boot securely</span>
+        </div>
+      </div>
+
+      <!-- MAIN HOME SCREEN CONTROLLER LAUNCHER (Visible after boot auth complete) -->
+      <div id="home-view" class="flex-1 flex flex-col justify-between p-6 overflow-y-auto">
+        
+        <!-- Welcome banner & Dynamic OS clock widget -->
+        <div class="flex flex-col items-center text-center mt-2 relative">
+          <div class="absolute -top-1 right-2" id="trigger-setting-drawer">
+            <button id="open-settings-btn" class="w-8 h-8 rounded-full glass-button flex items-center justify-center text-xs text-neutral-300" title="Quick Admin & Settings">
+              <i class="fa-solid fa-sliders"></i>
+            </button>
+          </div>
+          <span class="text-xs uppercase tracking-widest text-sky-400 font-semibold space-grotesk mb-1">AUTOMATED WORKSPACE ENVIRONMENT</span>
+          <h2 class="text-4xl font-light tracking-wide space-grotesk cursor-default" id="home-widget-clock">12:00:00</h2>
+          <span class="text-xs text-neutral-400 mt-1 cursor-default font-medium uppercase tracking-wider" id="home-widget-date">Monday, June 1, 2026</span>
+          
+          <!-- Speedometer-dial style widget for RAM / CPU metrics -->
+          <div class="grid grid-cols-2 gap-4 w-full mt-6">
+            <div class="glass-light rounded-2xl p-3 flex flex-col items-center justify-center relative overflow-hidden">
+              <span class="text-[9px] uppercase font-bold tracking-widest text-blue-400 mb-1">AI CPU UTIL</span>
+              <div class="flex items-baseline gap-0.5">
+                <span class="text-lg font-extrabold mono-code" id="cpu-percent">24</span>
+                <span class="text-xs text-neutral-400">%</span>
+              </div>
+              <div class="w-full bg-gray-800 h-1 rounded-full mt-2 overflow-hidden">
+                <div class="bg-blue-500 h-full transition-all duration-500" id="cpu-bar" style="width: 24%"></div>
+              </div>
+            </div>
+            <div class="glass-light rounded-2xl p-3 flex flex-col items-center justify-center relative overflow-hidden">
+              <span class="text-[9px] uppercase font-bold tracking-widest text-purple-400 mb-1">RAM ALLOCATED</span>
+              <div class="flex items-baseline gap-0.5">
+                <span class="text-lg font-extrabold mono-code" id="ram-usage">5.2</span>
+                <span class="text-xs text-neutral-400">GB</span>
+              </div>
+              <div class="w-full bg-gray-800 h-1 rounded-full mt-2 overflow-hidden">
+                <div class="bg-purple-500 h-full transition-all duration-500" id="ram-bar" style="width: 65%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating AI Orb Interface (glowing interactive controller) -->
+        <div class="flex flex-col items-center my-6 relative justify-center">
+          <div class="relative w-28 h-28 flex items-center justify-center cursor-pointer group" id="btn-activate-ai">
+            <!-- Pulsing back rings -->
+            <div class="absolute inset-0 rounded-full bg-blue-500/10 scale-125 animate-ping"></div>
+            <div class="absolute inset-2 rounded-full bg-purple-500/15 scale-110 animate-pulse"></div>
+            <!-- Glow Orb centered -->
+            <div class="w-20 h-20 rounded-full orb-glow flex items-center justify-center relative z-10">
+              <i class="fa-solid fa-brain text-2xl text-white"></i>
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-neutral-300 mt-4 group-hover:text-white transition-colors tracking-wide animate-pulse">
+            Tap AI Orb to Command
+          </span>
+          <!-- Dynamic suggestion tooltip -->
+          <div class="glass-light rounded-xl px-3 py-1.5 mt-2 text-[10.5px] text-sky-400 animate-bounce flex items-center gap-1.5 cursor-pointer max-w-xs text-center border border-indigo-400/20" id="quick-tip-box">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span id="quick-tip">"Turn on flashlight"</span>
+          </div>
+        </div>
+
+        <!-- Quick Settings short system metrics dashboard -->
+        <div class="glass-light rounded-3xl p-4 flex flex-col gap-3">
+          <div class="flex justify-between items-center pb-2 border-b border-white/5">
+            <span class="text-[11px] font-extrabold uppercase space-grotesk text-neutral-400 tracking-wider">Device Health</span>
+            <span class="text-[10px] text-indigo-400 flex items-center gap-1"><i class="fa-solid fa-circle text-[6px] animate-pulse"></i> Automated Sandbox</span>
+          </div>
+          
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="flex flex-col items-center">
+              <i class="fa-solid fa-battery-full text-emerald-400 text-sm mb-1"></i>
+              <span class="text-[10px] text-neutral-400 font-medium">Battery</span>
+              <span class="text-xs font-bold" id="dashboard-battery-percent">Loading</span>
+            </div>
+            <div class="flex flex-col items-center border-x border-white/5">
+              <i class="fa-solid fa-hard-drive text-amber-400 text-sm mb-1"></i>
+              <span class="text-[10px] text-neutral-400 font-medium">Disk Space</span>
+              <span class="text-xs font-bold" id="dashboard-disk-usage">Loading</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <i class="fa-solid fa-compass text-rose-400 text-sm mb-1"></i>
+              <span class="text-[10px] text-neutral-400 font-medium">Lat / Lon</span>
+              <span class="text-[10px] font-bold" id="dashboard-location">Loading</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Apps & Settings drawer footer menu bar inside launcher -->
+        <div class="grid grid-cols-5 gap-1 pt-4 border-t border-white/5 mt-4">
+          <button id="nav-home" class="flex flex-col items-center text-sky-400 transition-colors py-1">
+            <i class="fa-solid fa-cubes text-lg mb-1"></i>
+            <span class="text-[9px] font-semibold">Launcher</span>
+          </button>
+          <button id="nav-controls" class="flex flex-col items-center text-neutral-400 hover:text-white transition-colors py-1">
+            <i class="fa-solid fa-toggle-on text-lg mb-1"></i>
+            <span class="text-[9px] font-medium">Controls</span>
+          </button>
+          <button id="nav-screen-int" class="flex flex-col items-center text-neutral-400 hover:text-white transition-colors py-1">
+            <i class="fa-solid fa-expand text-lg mb-1"></i>
+            <span class="text-[9px] font-medium">Vision</span>
+          </button>
+          <button id="nav-automation" class="flex flex-col items-center text-neutral-400 hover:text-white transition-colors py-1">
+            <i class="fa-solid fa-bolt text-lg mb-1"></i>
+            <span class="text-[9px] font-medium">Auto-Run</span>
+          </button>
+          <button id="nav-files" class="flex flex-col items-center text-neutral-400 hover:text-white transition-colors py-1">
+            <i class="fa-solid fa-folder text-lg mb-1"></i>
+            <span class="text-[9px] font-medium">Explorer</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. DETAILED ASSISTANT CHAT SCREEN OVERLAY -->
+      <div id="panel-assistant" class="absolute inset-0 bg-slate-950/95 z-30 transform translate-y-full transition-transform duration-300 flex flex-col p-6">
+        <div class="flex justify-between items-center pb-4 border-b border-white/5">
+          <button id="btn-back-assistant" class="text-sm text-neutral-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-chevron-left"></i> Home
+          </button>
+          <div class="flex items-center gap-2">
+            <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+            <span class="text-xs font-bold tracking-wider">AI Kernel Node</span>
+          </div>
+          <!-- Language selector toggle -->
+          <select id="select-assist-language" class="bg-gray-900 border border-white/10 text-[10px] rounded px-1.5 py-0.5 font-bold uppercase tracking-widest text-sky-400">
+            <option value="en">English</option>
+            <option value="hi">हिंदी (Hindi)</option>
+          </select>
+        </div>
+
+        <!-- Chat messages ledger scroll -->
+        <div class="flex-1 overflow-y-auto space-y-4 my-4 p-1" id="chat-scroller">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center flex-shrink-0">
+              <i class="fa-solid fa-brain text-xs text-white"></i>
+            </div>
+            <div class="glass-light rounded-2xl rounded-tl-none p-3 max-w-[80%] text-xs leading-relaxed">
+              System Boot initialized. Commands executed here translate to secure hardware queries on this simulated platform. Ask "Open Spotify", "Turn on flashlight", or "Analyze my device apps"!
+            </div>
+          </div>
+        </div>
+
+        <!-- Wave animation box when AI is loading/thinking -->
+        <div id="assist-thinking" class="hidden flex items-center justify-center gap-1.5 py-3 glass-light rounded-xl mb-3">
+          <span class="text-[10px] uppercase font-bold tracking-widest text-indigo-400 mb-0.5 animate-pulse">AI is compiling hardware instructions</span>
+          <div class="flex items-end gap-1 h-3">
+            <div class="w-0.5 h-full bg-cyan-400 wave-bar" style="animation-delay: 0.1s"></div>
+            <div class="w-0.5 h-full bg-indigo-500 wave-bar" style="animation-delay: 0.3s"></div>
+            <div class="w-0.5 h-full bg-purple-500 wave-bar" style="animation-delay: 0.5s"></div>
+          </div>
+        </div>
+
+        <!-- Command history toggle button -->
+        <button id="btn-toggle-command-history" class="text-[11px] font-bold text-neutral-400 hover:text-white bg-white/5 py-1.5 rounded-lg mb-2 text-center flex justify-center items-center gap-1 border border-white/5">
+          <i class="fa-solid fa-clock-rotate-left"></i> View Cloud Sync History
+        </button>
+
+        <!-- Command Input controller panel -->
+        <div class="flex gap-2 items-center">
+          <input type="text" id="assistant-input-text" placeholder="Instruct operating system..." class="flex-1 bg-gray-900/60 border border-white/10 rounded-xl px-3 py-2.5 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none">
+          <button id="btn-send-message" class="w-10 h-10 rounded-xl bg-blue-600 hover:bg-blue-500 flex items-center justify-center text-white flex-shrink-0 active:scale-95 transition-transform">
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+          </button>
+          <button id="btn-mock-speech" class="w-10 h-10 rounded-xl bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-400 hover:to-rose-500 flex items-center justify-center text-white flex-shrink-0 active:scale-95 transition-transform" title="Simulate Speech Input">
+            <i class="fa-solid fa-microphone text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. DEVICE CONTROL CENTER OVERLAY -->
+      <div id="panel-controls" class="absolute inset-0 bg-slate-950/95 z-30 transform translate-y-full transition-transform duration-300 flex flex-col p-6 overflow-y-auto">
+        <div class="flex justify-between items-center pb-4 border-b border-white/5">
+          <button id="btn-back-controls" class="text-sm text-neutral-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-chevron-left"></i> Home
+          </button>
+          <span class="text-sm font-bold tracking-wider">Device Control Panel</span>
+          <i class="fa-solid fa-sliders text-neutral-400 text-xs"></i>
+        </div>
+
+        <!-- Quick settings hardware controls sliders -->
+        <div class="mt-6 space-y-4">
+          <h4 class="text-[11px] font-extrabold uppercase text-neutral-400 tracking-wider">Simulated Hardware Triggers</h4>
+          
+          <div class="glass-light p-4 rounded-3xl space-y-4">
+            <!-- Brightness controls slider -->
+            <div class="flex flex-col gap-2">
+              <div class="flex justify-between text-xs font-semibold">
+                <span><i class="fa-solid fa-sun mr-1.5 text-amber-400"></i> Screen Brightness</span>
+                <span id="label-brightness">75%</span>
+              </div>
+              <input type="range" id="slider-brightness" min="10" max="100" value="75" class="w-full h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-blue-500">
+            </div>
+
+            <!-- Volume controller slider -->
+            <div class="flex flex-col gap-2 border-t border-white/5 pt-4">
+              <div class="flex justify-between text-xs font-semibold">
+                <span><i class="fa-solid fa-volume-high mr-1.5 text-blue-400"></i> Master Audio</span>
+                <span id="label-volume">60%</span>
+              </div>
+              <input type="range" id="slider-volume" min="0" max="100" value="60" class="w-full h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-blue-500">
+            </div>
+
+            <!-- Flashlight switch -->
+            <div class="flex justify-between items-center border-t border-white/5 pt-4">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-lightbulb text-yellow-400 text-sm"></i>
+                <div class="flex flex-col">
+                  <span class="text-xs font-semibold">Simulated Flashlight</span>
+                  <span class="text-[9px] text-neutral-400">Toggles full-screen layout glow</span>
+                </div>
+              </div>
+              <button id="btn-flashlight-toggle" class="w-12 h-6 rounded-full bg-slate-800 p-0.5 transition-colors relative flex items-center">
+                <div class="w-5 h-5 rounded-full bg-slate-400 transform translate-x-0 transition-transform shadow-md" id="flashlight-toggle-ball"></div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Apps listing and management drawer -->
+        <div class="mt-6 flex-1 flex flex-col">
+          <div class="flex justify-between items-center mb-3">
+            <h4 class="text-[11px] font-extrabold uppercase text-neutral-400 tracking-wider">Installed Native Applications</h4>
+            <span class="text-[10px] text-sky-400 font-bold" id="badge-apps-count">13 Apps</span>
+          </div>
+
+          <!-- Apps search context -->
+          <div class="relative mb-3">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-neutral-500"></i>
+            <input type="text" id="app-search-input" placeholder="Search application catalog..." class="w-full bg-gray-900 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none">
+          </div>
+
+          <!-- Vertical sliding lists of applications -->
+          <div class="flex-1 overflow-y-auto space-y-2 max-h-60" id="apps-list-scroller">
+            <!-- Simulated application instances loaded from javascript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. SCREEN INTELLIGENCE VISION FRAME OVERLAY -->
+      <div id="panel-screen-int" class="absolute inset-0 bg-slate-950/95 z-30 transform translate-y-full transition-transform duration-300 flex flex-col p-6 overflow-y-auto">
+        <div class="flex justify-between items-center pb-4 border-b border-white/5">
+          <button id="btn-back-screen-int" class="text-sm text-neutral-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-chevron-left"></i> Home
+          </button>
+          <span class="text-sm font-bold tracking-wider">Screen Vision Sandbox</span>
+          <i class="fa-solid fa-binoculars text-rose-400"></i>
+        </div>
+
+        <!-- Simulated Active Viewport -->
+        <div class="mt-4">
+          <span class="text-[11px] font-extrabold uppercase text-neutral-400 tracking-wider block mb-2">Simulated Active Viewport</span>
+          
+          <!-- Viewport Box container representing emails, browsers, maps etc -->
+          <div class="relative h-44 rounded-2xl bg-neutral-900 border border-neutral-800 overflow-hidden flex flex-col p-3 shadow-inner" id="vision-viewport">
+            <div class="flex justify-between items-center text-[10px] text-neutral-400 border-b border-neutral-800 pb-2 mb-2">
+              <span id="vision-viewport-title"><i class="fa-solid fa-envelope text-red-400 mr-1"></i> Active Mailer Box</span>
+              <span class="text-[9px] uppercase tracking-widest text-[#555] font-bold">Simulated Frame</span>
+            </div>
+            <div class="flex-1 text-xs space-y-2 leading-relaxed" id="vision-viewport-content">
+              <div><strong>From:</strong> flight-service@booking.com</div>
+              <div><strong>Subject:</strong> Your flight booking confirmation code: <strong>AI-OS-771B</strong> is confirmed for departing flight AI-202</div>
+              <p class="text-[11px] text-neutral-400">Flight departs on June 10, 2026. Please arrive at the airport 3 hours beforehand.</p>
+            </div>
+
+            <!-- Viewport switcher tabs -->
+            <div class="flex gap-1.5 mt-2 overflow-x-auto pt-2 border-t border-neutral-800">
+              <button class="text-[8px] uppercase font-bold tracking-widest bg-red-900/30 text-rose-400 px-2 py-1 rounded border border-rose-500/10 viewport-switch" data-screen="email">Email Inbox</button>
+              <button class="text-[8px] uppercase font-bold tracking-widest bg-gray-800 text-neutral-400 px-2 py-1 rounded viewport-switch" data-screen="chat">Work WhatsApp</button>
+              <button class="text-[8px] uppercase font-bold tracking-widest bg-gray-800 text-neutral-400 px-2 py-1 rounded viewport-switch" data-screen="financial">Bank Ledger</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vision analysis Trigger and results -->
+        <button id="btn-trigger-ocr" class="mt-4 px-4 py-3 bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg hover:brightness-110 active:scale-95 transition-all text-xs">
+          <i class="fa-solid fa-expand"></i> Assemble System OCR Analysis
+        </button>
+
+        <!-- Dynamic analysis feedback board -->
+        <div class="mt-4 flex-1 flex flex-col min-h-40">
+          <span class="text-[11px] font-extrabold uppercase text-neutral-400 tracking-wider">Vision Engine Feedback</span>
+          
+          <div class="glass-light rounded-2xl p-4 mt-2 flex-1 text-xs space-y-3" id="ocr-results-box">
+            <p class="text-neutral-500 text-center py-6">Initiate OCR analysis above to trigger the server-side Gemini layout intelligence proxy.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. NOTIFICATION CENTER OVERLAY -->
+      <div id="panel-notifications" class="absolute inset-0 bg-slate-950/95 z-30 transform translate-y-full transition-transform duration-300 flex flex-col p-6 overflow-y-auto">
+        <div class="flex justify-between items-center pb-4 border-b border-white/5">
+          <button id="btn-back-notifications" class="text-sm text-neutral-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-chevron-left"></i> Home
+          </button>
+          <span class="text-sm font-bold tracking-wider">Notification Desk</span>
+          <i class="fa-solid fa-bell text-yellow-400"></i>
+        </div>
+
+        <!-- Add notification simulator trigger -->
+        <div class="mt-4 flex gap-2">
+          <button id="btn-simulate-notify" class="flex-1 bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30 border border-yellow-500/20 rounded-xl py-2.5 text-center text-xs font-bold active:scale-95 transition-all">
+            <i class="fa-solid fa-plus mr-1"></i> Trigger New Push
+          </button>
+          <button id="btn-clear-notifications" class="flex-1 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/10 rounded-xl py-2.5 text-center text-xs font-bold active:scale-95 transition-all">
+            <i class="fa-solid fa-trash-can mr-1"></i> Flush Notifications
+          </button>
+        </div>
+
+        <!-- Notifications categories count grid -->
+        <div class="mt-4 grid grid-cols-5 gap-1 text-center py-2 bg-white/5 rounded-xl border border-white/5">
+          <div class="flex flex-col">
+            <span class="text-[9px] text-neutral-400 font-bold uppercase">Work</span>
+            <span class="text-xs font-bold font-mono" id="notify-count-work">0</span>
+          </div>
+          <div class="flex flex-col border-l border-white/5">
+            <span class="text-[9px] text-neutral-400 font-bold uppercase">Social</span>
+            <span class="text-xs font-bold font-mono" id="notify-count-social">0</span>
+          </div>
+          <div class="flex flex-col border-l border-white/5">
+            <span class="text-[9px] text-neutral-400 font-bold uppercase">Fin</span>
+            <span class="text-xs font-bold font-mono" id="notify-count-financial">0</span>
+          </div>
+          <div class="flex flex-col border-l border-white/5">
+            <span class="text-[9px] text-neutral-400 font-bold uppercase">Pers</span>
+            <span class="text-xs font-bold font-mono" id="notify-count-personal">0</span>
+          </div>
+          <div class="flex flex-col border-l border-white/5">
+            <span class="text-[9px] text-neutral-400 font-bold uppercase">Spam</span>
+            <span class="text-xs font-bold font-mono text-red-400" id="notify-count-spam">0</span>
+          </div>
+        </div>
+
+        <!-- Simulated Active Feed of Notification events -->
+        <div class="mt-4 flex-1 flex flex-col">
+          <span class="text-[11px] font-extrabold uppercase text-neutral-400 tracking-wider mb-2">Live Filtered Stream</span>
+          <div class="flex-1 overflow-y-auto space-y-2 min-h-60" id="notification-scroller-active">
+            <!-- Simulated Push Notifications mapped here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. AUTOMATION MACRO CENTER OVERLAY -->
+      <div id="panel-automation" class="absolute inset-0 bg-slate-950/95 z-30 transform translate-y-full transition-transform duration-300 flex flex-col p-6 overflow-y-auto">
+        <div class="flex justify-between items-center pb-4 border-b border-white/5">
+          <button id="btn-back-automation" class="text-sm text-neutral-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-chevron-left"></i> Home
+          </button>
+          <span class="text-sm font-bold tracking-wider">Device Automation Engine</span>
+          <i class="fa-solid fa-bolt text-indigo-400 animate-pulse"></i>
+        </div>
+
+        <!-- Add automated system macro rule forms -->
+        <div class="mt-4 space-y-3">
+          <span class="text-[11px] font-extrabold uppercase text-neutral-400 tracking-wider">Compile New IF-THEN Directive</span>
+          
+          <div class="glass-light p-4 rounded-3xl space-y-3 text-xs">
+            <!-- Rule title input -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Rule Title / Label</label>
+              <input type="text" id="auto-inp-title" placeholder="e.g. Energy Saver Auto Mode" class="bg-gray-900 border border-white/10 rounded-xl px-3 py-2 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <!-- Trigger Type select -->
+            <div class="grid grid-cols-2 gap-2">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">IF Dynamic Variable</label>
+                <select id="auto-inp-trigger" class="bg-gray-900 border border-white/10 rounded-xl px-2 py-2 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+                  <option value="battery">Battery Level</option>
+                  <option value="schedule">Daily Schedule</option>
+                  <option value="location">Geofence Location</option>
+                  <option value="activeApp">App Launch Alert</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Is Evaluation</label>
+                <input type="text" id="auto-inp-condition" placeholder="e.g. < 20%" class="bg-gray-900 border border-white/10 rounded-xl px-2.5 py-2 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+              </div>
+            </div>
+
+            <!-- Target actions -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">THEN Trigger Action</label>
+              <input type="text" id="auto-inp-action" placeholder="e.g. Enable Power Saving System Settings" class="bg-gray-900 border border-white/10 rounded-xl px-3 py-2 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+            </div>
+
+            <!-- Submit rule rule compile -->
+            <button id="btn-save-automation-rule" class="w-full mt-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold py-2.5 rounded-xl shadow-lg shadow-indigo-900/40 transform active:scale-95 transition-transform">
+              <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Insert Active Cloud Directive
+            </button>
+          </div>
+        </div>
+
+        <!-- Appended automations rule list -->
+        <div class="mt-6 flex-1 flex flex-col">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-[11px] font-extrabold uppercase text-neutral-400 tracking-wider">Current Active Engine Rules</span>
+            <span class="text-[10px] text-indigo-400 font-bold" id="badge-rules-count">0 Loaded</span>
+          </div>
+
+          <div class="flex-1 overflow-y-auto space-y-2 min-h-48" id="automation-scroller-rules">
+            <!-- Simulated or synced Firestore automations rules loaded here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. FILE EXPLORER AND DUPLICATE CLEANER OVERLAY -->
+      <div id="panel-files" class="absolute inset-0 bg-slate-950/95 z-30 transform translate-y-full transition-transform duration-300 flex flex-col p-6 overflow-y-auto">
+        <div class="flex justify-between items-center pb-4 border-b border-white/5">
+          <button id="btn-back-files" class="text-sm text-neutral-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-chevron-left"></i> Home
+          </button>
+          <span class="text-sm font-bold tracking-wider">Smart File Explorer</span>
+          <i class="fa-solid fa-folder-open text-sky-400"></i>
+        </div>
+
+        <!-- Disk Storage bar chart layout -->
+        <div class="mt-4 glass-light p-4 rounded-3xl text-xs space-y-3">
+          <div class="flex justify-between items-center font-semibold">
+            <span><i class="fa-solid fa-hard-drive mr-1 text-sky-400"></i> Local Storage Analyzer</span>
+            <span id="label-storage-left">45.2 GB Used / 128 GB</span>
+          </div>
+          <!-- Colored segmentation bar -->
+          <div class="w-full h-2.5 bg-gray-800 rounded-full flex overflow-hidden">
+            <div class="bg-blue-500 h-full" style="width: 25%" title="Images (32 GB)"></div>
+            <div class="bg-indigo-500 h-full" style="width: 15%" title="Videos (19.2 GB)"></div>
+            <div class="bg-purple-500 h-full" style="width: 10%" title="Audio (12.8 GB)"></div>
+            <div class="bg-emerald-500 h-full" style="width: 5%" title="Documents (6.4 KB)"></div>
+            <div class="bg-rose-500 h-full" id="storage-duplicate-segment" style="width: 8%" title="Duplicates (10.2 GB)"></div>
+          </div>
+          <!-- Legend markers grid -->
+          <div class="grid grid-cols-5 gap-1 text-[9px] text-neutral-400 font-bold border-t border-white/5 pt-2 text-center">
+            <div class="flex flex-col"><span class="text-blue-400">●</span> Images</div>
+            <div class="flex flex-col"><span class="text-indigo-400">●</span> Videos</div>
+            <div class="flex flex-col"><span class="text-purple-400">●</span> Audio</div>
+            <div class="flex flex-col"><span class="text-emerald-400">●</span> Docs</div>
+            <div class="flex flex-col"><span class="text-rose-400">●</span> Dupes</div>
+          </div>
+        </div>
+
+        <!-- Files Search and Categorizations -->
+        <div class="mt-4 space-y-3 flex-1 flex flex-col">
+          <div class="flex justify-between items-center">
+            <span class="text-[11px] font-extrabold uppercase text-neutral-400 tracking-wider">Categories</span>
+            <!-- Duplicate search trigger -->
+            <button id="btn-trigger-clean-duplicates" class="text-[9px] px-2.5 py-1 bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-bold rounded border border-rose-500/10 transition-colors uppercase">
+              <i class="fa-solid fa-fire text-[9.5px] mr-1"></i> Audit Duplicate Files
+            </button>
+          </div>
+
+          <!-- Category tiles grid -->
+          <div class="grid grid-cols-4 gap-2">
+            <button class="bg-gray-900 border border-white/5 p-2 rounded-xl flex flex-col items-center file-cat-btn" data-cat="images">
+              <i class="fa-solid fa-image text-blue-400 text-sm mb-1"></i>
+              <span class="text-[9px] font-bold">Images</span>
+            </button>
+            <button class="bg-gray-900 border border-white/5 p-2 rounded-xl flex flex-col items-center file-cat-btn" data-cat="videos">
+              <i class="fa-solid fa-video text-indigo-400 text-sm mb-1"></i>
+              <span class="text-[9px] font-bold">Videos</span>
+            </button>
+            <button class="bg-gray-900 border border-white/5 p-2 rounded-xl flex flex-col items-center file-cat-btn" data-cat="audio">
+              <i class="fa-solid fa-music text-purple-400 text-sm mb-1"></i>
+              <span class="text-[9px] font-bold">Audio</span>
+            </button>
+            <button class="bg-gray-900 border border-white/5 p-2 rounded-xl flex flex-col items-center file-cat-btn" data-cat="documents">
+              <i class="fa-solid fa-file-invoice text-emerald-400 text-sm mb-1"></i>
+              <span class="text-[9px] font-bold">Docs</span>
+            </button>
+          </div>
+
+          <!-- Sandbox files lists matching search query -->
+          <div class="flex-1 overflow-y-auto space-y-2 min-h-40" id="file-results-feed">
+            <!-- Render files dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. SETTINGS AND PREMIUM SUBSCRIPTION PLAN DRAWER (SLIDE-OUT) -->
+      <div id="panel-settings" class="absolute inset-x-0 bottom-0 top-12 bg-slate-950/98 z-30 transform translate-y-full transition-transform duration-300 flex flex-col p-6 rounded-t-[32px] border-t border-white/10 overflow-y-auto">
+        <div class="flex justify-between items-center pb-4 border-b border-white/5">
+          <button id="btn-close-settings" class="text-xs text-neutral-400 hover:text-white flex items-center gap-1 bg-white/5 px-2.5 py-1.5 rounded-lg border border-white/5">
+            <i class="fa-solid fa-chevron-down"></i> Close Settings
+          </button>
+          <span class="text-sm font-extrabold tracking-wider space-grotesk text-yellow-400">Settings & Premium Suite</span>
+          <i class="fa-solid fa-circle-user text-neutral-300 text-sm"></i>
+        </div>
+
+        <!-- Premium tier configurations -->
+        <div class="mt-6 space-y-4">
+          <div class="text-center">
+            <span class="text-[10px] font-extrabold uppercase text-neutral-400 tracking-wider">Account Active Tier</span>
+            <div class="flex justify-center items-center gap-2 mt-1">
+              <span class="text-xl font-extrabold text-white" id="current-membership-label">Free Membership</span>
+              <span class="text-[9px] font-extrabold bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded" id="current-membership-badge">ACTIVE</span>
+            </div>
+          </div>
+
+          <!-- Subscription Plan cards selector -->
+          <div class="space-y-2">
+            <!-- Free Plan Cards -->
+            <button class="w-full text-left p-3 rounded-2xl glass-dark border border-white/10 block hover:bg-white/5 active:scale-98 transition-all relative flex justify-between items-center plan-card-btn" data-plan="free">
+              <div class="flex flex-col">
+                <span class="text-xs font-bold text-white">Free Sandbox Plan</span>
+                <span class="text-[9.5px] text-neutral-400 mt-0.5">Limited commands, with standard promotional ads</span>
+              </div>
+              <span class="text-xs font-extrabold text-sky-400">Active</span>
+            </button>
+
+            <!-- Premium Monthly Plan Card -->
+            <button class="w-full text-left p-3 rounded-2xl bg-gradient-to-r from-blue-900/40 to-indigo-900/40 border border-blue-500/20 block hover:brightness-110 active:scale-98 transition-all relative flex justify-between items-center plan-card-btn" data-plan="monthly">
+              <div class="flex flex-col">
+                <span class="text-xs font-bold text-white flex items-center gap-1">Premium Core Monthly <i class="fa-solid fa-certificate text-blue-400 text-[10px]"></i></span>
+                <span class="text-[9.5px] text-neutral-400 mt-0.5">Unlimited triggers, full cloud replication, ad free</span>
+              </div>
+              <span class="text-xs font-extrabold text-blue-400">$8.99/mo</span>
+            </button>
+
+            <!-- Lifetime Membership Card -->
+            <button class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-amber-600/30 to-yellow-600/30 border border-amber-500/40 block hover:brightness-115 active:scale-98 transition-all relative flex justify-between items-center plan-card-btn" data-plan="lifetime">
+              <div class="absolute inset-0 premium-shimmer opacity-20 pointer-events-none rounded-2xl"></div>
+              <div class="flex flex-col z-10">
+                <span class="text-xs font-bold text-yellow-300 flex items-center gap-1">Lifetime OS Membership <i class="fa-solid fa-crown text-[10px]"></i></span>
+                <span class="text-[9.5px] text-amber-200 mt-0.5">Infinite workspace tokens, golden status badge, VIP node</span>
+              </div>
+              <span class="text-xs font-extrabold text-yellow-300">$49.99</span>
+            </button>
+          </div>
+
+          <!-- Watch video rewarded dummy ad and contact support -->
+          <div class="glass-light p-4 rounded-3xl text-xs space-y-3">
+            <h5 class="text-[11.5px] font-bold text-sky-400">Free Tier Resource Miner</h5>
+            <p class="text-[10px] text-neutral-400">Free profiles can watch a quick mock AdMob video to earn +10 localized AI assistant commands!</p>
+            <button id="btn-watch-reward-ad" class="w-full py-2 bg-gradient-to-r from-teal-500 to-sky-500 hover:brightness-110 text-slate-950 font-bold rounded-xl text-center active:scale-95 transition-all flex items-center justify-center gap-1 w-full">
+              <i class="fa-regular fa-square-play text-sm"></i> Watch AdMob Interstitial Mock (Earn Credits)
+            </button>
+          </div>
+
+          <!-- Log out and developer shortcuts -->
+          <div class="flex flex-col gap-2">
+            <!-- Submit bug feedback -->
+            <div class="flex flex-col gap-1.5 glass-light p-3.5 rounded-3xl">
+              <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Share Feedback to Admin Console</span>
+              <textarea id="feedback-msg-input" placeholder="Type comments/bug details..." class="bg-gray-900 border border-white/5 rounded-xl px-2.5 py-1.5 text-[11px] focus:outline-none min-h-12 w-full"></textarea>
+              <button id="btn-send-feedback" class="w-full mt-1.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-white font-bold rounded-lg text-[10.5px] border border-white/5">
+                <i class="fa-solid fa-envelope-open mr-1"></i> Submit Report
+              </button>
+            </div>
+
+            <!-- Route links -->
+            <div class="flex gap-2">
+              <a href="/admin" class="flex-1 text-center py-2 bg-slate-900 hover:bg-slate-800 text-neutral-300 border border-white/5 text-[10.5px] font-bold rounded-xl">
+                Open Admin Panel <i class="fa-solid fa-arrow-up-right-from-square ml-1 text-[9px]"></i>
+              </a>
+              <button id="btn-logout" class="flex-1 text-center py-2 bg-rose-950/40 hover:bg-rose-900/40 border border-rose-900/30 text-rose-300 text-[10.5px] font-bold rounded-xl active:scale-95 transition-all">
+                Logout Device Session
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOCK ADMOB AD CONTAINER (Exclusively rendered on bottom shelf for FREE plans) -->
+      <div id="admob-banner" class="w-full py-2 bg-slate-900 border-t border-white/5 flex items-center justify-between px-4 z-20 text-[10.5px] text-neutral-400 cursor-pointer">
+        <div class="flex items-center gap-2">
+          <span class="text-[8px] uppercase bg-amber-500/20 text-amber-500 px-1 rounded font-extrabold border border-amber-500/10">Ad</span>
+          <span class="font-medium animate-pulse">Save 50% on Android premium accessories today.</span>
+        </div>
+        <button id="btn-dimiss-banner" class="w-5 h-5 rounded-full hover:bg-white/10 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-[9px]"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Dialog Popups / Prompts simulators (Real Android Look popup prompts) -->
+  <div id="android-prompt-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-[24px] bg-slate-950 border border-white/10 p-5 flex flex-col gap-4 text-left shadow-2xl relative overflow-hidden">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 flex-shrink-0" id="prompt-app-logo">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-sm font-extrabold tracking-tight" id="prompt-title">Prompt Dialog</span>
+          <span class="text-[10px] text-neutral-400">System Permission Request</span>
+        </div>
+      </div>
+      <p class="text-xs text-neutral-300 leading-relaxed" id="prompt-body">
+        Allow this operating software to gather hardware metrics automatically?
+      </p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="btn-prompt-deny" class="px-3.5 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 text-neutral-400 text-xs font-bold font-semibold transition-colors">
+          Deny
+        </button>
+        <button id="btn-prompt-allow" class="px-5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors">
+          Allow
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admob Interstitial Mock Mock video Ad screen overlay -->
+  <div id="rewarded-ad-modal" class="hidden fixed inset-0 bg-slate-950 z-50 flex flex-col items-center justify-center p-6 text-center text-white">
+    <div class="absolute top-6 right-6 font-mono text-sm bg-neutral-800 px-3 py-1.5 rounded-full" id="ad-timer-badge">
+      Close in <span id="ad-timer">10</span>s
+    </div>
+    <div class="w-24 h-24 rounded-3xl bg-amber-500 flex items-center justify-center mb-6 shadow-2xl animate-spin" style="animation-duration: 4s">
+      <i class="fa-solid fa-gamepad text-5xl text-slate-950"></i>
+    </div>
+    <h3 class="space-grotesk text-2xl font-extrabold text-amber-400 mb-2">Retro Quest Premium RPG</h3>
+    <p class="text-sm text-neutral-400 max-w-sm mb-8 leading-relaxed">
+      Watch this 10-second sponsor clip to replenish your AI-DOS credits completely for free. Premium subscriptions bypass all timers permanently!
+    </p>
+    <div class="w-full max-w-xs bg-gray-900 border border-white/5 h-1.5 rounded-full overflow-hidden">
+      <div class="bg-amber-400 h-full transition-all ease-linear" id="ad-progress-bar" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <!-- Core Javascript code -->
+  <script type="module" src="/user.js"></script>
+</body>
+</html>

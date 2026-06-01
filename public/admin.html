@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-DOS Admin | Global Operating Terminal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 10% 20%, #1e1b4b 0%, #030712 100%);
+      color: #f3f4f6;
+    }
+    .space-grotesk {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .mono-code {
+      font-family: 'Fira Code', monospace;
+    }
+    /* Blur panels and dynamic glass effects */
+    .glass-dark {
+      background: rgba(17, 24, 39, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-interactive {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-interactive:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(17, 24, 39, 0.3);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9px;
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden flex flex-col">
+
+  <!-- Core Header Menu bar -->
+  <header class="w-full bg-gray-950/40 border-b border-white/5 px-6 py-4 flex justify-between items-center z-40 sticky top-0 backdrop-blur-xl">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg relative overflow-hidden">
+        <i class="fa-solid fa-satellite text-lg text-white"></i>
+      </div>
+      <div>
+        <h1 class="space-grotesk font-extrabold text-lg tracking-tight bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">AI-DOS Kernel Administrator</h1>
+        <span class="text-[9.5px] uppercase tracking-widest text-neutral-400 font-bold">Consolidated Core Systems Dashboard</span>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex flex-col items-end text-xs">
+        <span class="font-bold text-white mr-1" id="admin-user-label">Loading admin session...</span>
+        <span class="text-[9.5px] text-indigo-400 font-semibold" id="admin-domain-label">System Admin VIP node</span>
+      </div>
+      <a href="/" class="px-3.5 py-1.5 glass-interactive rounded-xl text-xs text-sky-400 font-semibold border border-sky-400/10 flex items-center gap-1.5">
+        <i class="fa-solid fa-arrow-left"></i> Launch Client View
+      </a>
+      <button id="btn-admin-logout" class="px-3 py-1.5 bg-rose-950/40 hover:bg-rose-900/40 border border-rose-900/30 text-rose-300 rounded-xl text-xs font-bold transition-all">Sign out</button>
+    </div>
+  </header>
+
+  <!-- ADMIN ACCOUNT BLOCKER SHEET (Bypassed ONLY if user matches admin role) -->
+  <div id="admin-auth-blocker" class="fixed inset-0 bg-slate-950/98 z-50 flex flex-col items-center justify-center p-6 text-center transition-all duration-300">
+    <div class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-rose-600 to-purple-600 flex items-center justify-center mb-6 shadow-2xl relative">
+      <i class="fa-solid fa-shield-halved text-4xl text-white"></i>
+    </div>
+    <h2 class="space-grotesk text-3xl font-extrabold text-rose-400">System Permission Restricted</h2>
+    <p class="text-sm text-neutral-400 mt-2 max-w-sm px-4">
+      This global operating administrative dashboard checks database security rules and requires authorization using the bootstrapped administrator email profile.
+    </p>
+    
+    <!-- Trigger sign in -->
+    <button id="btn-admin-login" class="mt-8 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold rounded-2xl w-full max-w-xs shadow-lg shadow-indigo-950/30 flex items-center justify-center gap-3">
+      <i class="fa-brands fa-google text-lg"></i>
+      <span>Admin Authenticator Boot</span>
+    </button>
+  </div>
+
+  <!-- MAIN OFFICE PANEL GRID (Requires authenticated admin) -->
+  <main class="flex-1 w-full max-w-7xl mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- STATS TOTAL COUNTERS METRIC WIDGETS (Span full width of column grid) -->
+    <div class="lg:col-span-12 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      
+      <!-- Box 1 -->
+      <div class="glass-dark p-4 rounded-3xl relative overflow-hidden flex flex-col justify-between h-28">
+        <i class="fa-solid fa-users absolute top-4 right-4 text-neutral-600 text-lg"></i>
+        <span class="text-[9.5px] uppercase font-bold tracking-widest text-[#999]">Total Registered</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-3xl font-extrabold space-grotesk" id="metric-total-users">0</span>
+          <span class="text-[10px] text-emerald-400"><i class="fa-solid fa-arrow-up text-[9px] mr-1"></i> Active</span>
+        </div>
+        <p class="text-[9.5px] text-neutral-400">Users synced from Firestore</p>
+      </div>
+
+      <!-- Box 2 -->
+      <div class="glass-dark p-4 rounded-3xl relative overflow-hidden flex flex-col justify-between h-28">
+        <i class="fa-solid fa-circle-play absolute top-4 right-4 text-neutral-600 text-lg"></i>
+        <span class="text-[9.5px] uppercase font-bold tracking-widest text-[#999]">Total VIP Members</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-3xl font-extrabold space-grotesk" id="metric-total-premium">0</span>
+        </div>
+        <p class="text-[9.5px] text-indigo-400">Paid/Gold Tier Users</p>
+      </div>
+
+      <!-- Box 3 -->
+      <div class="glass-dark p-4 rounded-3xl relative overflow-hidden flex flex-col justify-between h-28">
+        <i class="fa-solid fa-terminal absolute top-4 right-4 text-neutral-600 text-lg"></i>
+        <span class="text-[9.5px] uppercase font-bold tracking-widest text-[#999]">Total AI Queries</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-3xl font-extrabold space-grotesk" id="metric-total-commands">0</span>
+        </div>
+        <p class="text-[9.5px] text-neutral-400">Logged OS Commands</p>
+      </div>
+
+      <!-- Box 4 -->
+      <div class="glass-dark p-4 rounded-3xl relative overflow-hidden flex flex-col justify-between h-28">
+        <i class="fa-solid fa-bolt absolute top-4 right-4 text-neutral-600 text-lg"></i>
+        <span class="text-[9.5px] uppercase font-bold tracking-widest text-[#999]">Automations Rules</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-3xl font-extrabold space-grotesk" id="metric-total-automations">0</span>
+        </div>
+        <p class="text-[9.5px] text-neutral-400">Macro Rules Tracked</p>
+      </div>
+
+      <!-- Box 5 -->
+      <div class="glass-dark p-4 rounded-3xl relative overflow-hidden flex flex-col justify-between h-28 col-span-2 md:col-span-4 lg:col-span-1">
+        <i class="fa-solid fa-envelope-open-text absolute top-4 right-4 text-neutral-600 text-lg"></i>
+        <span class="text-[9.5px] uppercase font-bold tracking-widest text-[#999]">Feedback Sheets</span>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span class="text-2xl font-extrabold space-grotesk text-yellow-400" id="metric-feedback-count">0 File</span>
+        </div>
+        <p class="text-[9.5px] text-neutral-400">User support inquiries</p>
+      </div>
+    </div>
+
+    <!-- CHARTS PANEL VISUALIZATION (Main 12 Grid sections) -->
+    <div class="lg:col-span-8 flex flex-col gap-6">
+      
+      <!-- Canvas performance rendering graph charts -->
+      <div class="glass-dark p-5 rounded-[24px]">
+        <div class="flex justify-between items-center pb-4 border-b border-white/5 mb-4">
+          <h3 class="space-grotesk font-extrabold text-sm tracking-wide text-neutral-200">User Growth & Revenue Trends (30 Days)</h3>
+          <span class="text-[9.5px] uppercase tracking-widest font-bold text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded border border-sky-400/10">Active Telemetry</span>
+        </div>
+
+        <!-- HTML5 Responsive native relative styled canvas element -->
+        <div class="relative h-60 w-full flex items-center justify-center">
+          <canvas id="canvas-admin-metrics" class="w-full h-full"></canvas>
+        </div>
+      </div>
+
+      <!-- User Databases control table -->
+      <div class="glass-dark p-5 rounded-[24px]">
+        <div class="flex flex-col md:flex-row justify-between md:items-center pb-4 border-b border-white/5 gap-3">
+          <h3 class="space-grotesk font-extrabold text-sm tracking-wide text-neutral-400">Registered Users Catalog Directory</h3>
+          <div class="flex gap-2">
+            <!-- Search user field -->
+            <input type="text" id="admin-user-search-input" placeholder="Query profile details..." class="bg-gray-900 border border-white/5 rounded-xl px-3 py-1.5 text-xs focus:outline-none">
+            <button id="btn-force-reload-users" class="w-8 h-8 rounded-xl glass-interactive flex items-center justify-center text-xs"><i class="fa-solid fa-arrows-rotate animate-spin" style="animation-duration: 4s"></i></button>
+          </div>
+        </div>
+
+        <!-- Real table representation of database records -->
+        <div class="overflow-x-auto mt-4 max-h-72">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="text-neutral-500 font-bold uppercase tracking-wider text-[9px] border-b border-white/5 bg-white/2 pb-2">
+                <th class="py-2.5 px-3">Display Profile Name</th>
+                <th class="py-2.5 px-3">Email Contact</th>
+                <th class="py-2.5 px-3">Permission Toggles</th>
+                <th class="py-2.5 px-3">Subscription</th>
+                <th class="py-2.5 px-3 text-right">Actions / Overrides</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-table-body" class="divide-y divide-white/5">
+              <!-- Render matched profiles from Javascript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI PROMPTS AND AD DATA MANAGER SIDEBAR (Span remaining column grids) -->
+    <div class="lg:col-span-4 flex flex-col gap-6">
+      
+      <!-- AI response dynamic settings manager -->
+      <div class="glass-dark p-5 rounded-[24px] space-y-4">
+        <h3 class="space-grotesk font-extrabold text-sm text-neutral-200 flex items-center gap-1.5 border-b border-white/5 pb-3">
+          <i class="fa-solid fa-wand-magic-sparkles text-indigo-400"></i> AI Response Tuning
+        </h3>
+        
+        <div class="space-y-3.5 text-xs">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[9.5px] font-bold text-neutral-400 uppercase tracking-widest">Base Kernel System Prompt Preset</label>
+            <textarea id="inp-admin-prompt-preset" class="bg-gray-900 border border-white/10 rounded-xl p-2.5 text-[11px] min-h-20 focus:ring-1 focus:ring-indigo-500 focus:outline-none leading-relaxed">You are the core AI kernel processor of AI-DOS (Artificial Intelligence Device Operating System). Assist the Android user securely within sandbox limits.</textarea>
+          </div>
+          
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9.5px] font-bold text-neutral-400 uppercase tracking-widest">Temperature</label>
+              <input type="number" id="inp-admin-temp" value="0.75" step="0.1" min="0.1" max="1" class="bg-gray-900 border border-white/10 rounded-xl px-2.5 py-2 text-[11px]">
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[9.5px] font-bold text-neutral-400 uppercase tracking-widest">LLM Model Override</label>
+              <input type="text" value="gemini-3.5-flash" disabled class="bg-[#111] opacity-60 border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-[#777] font-mono select-none">
+            </div>
+          </div>
+
+          <button id="btn-save-ai-settings" class="w-full py-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-110 text-white font-bold rounded-xl text-center active:scale-95 transition-transform">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Apply System AI Settings
+          </button>
+        </div>
+      </div>
+
+      <!-- Bulk Push Notifications Dispatcher targeting lists -->
+      <div class="glass-dark p-5 rounded-[24px] space-y-4">
+        <h3 class="space-grotesk font-extrabold text-sm text-neutral-200 flex items-center gap-1.5 border-b border-white/5 pb-3">
+          <i class="fa-solid fa-paper-plane text-yellow-400"></i> Push Broadcast Dispatcher
+        </h3>
+        
+        <div class="space-y-3.5 text-xs">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[9.5px] font-bold text-neutral-400 uppercase tracking-widest">Target Specific Subscriber Range</label>
+            <select id="broadcaster-target-tier" class="bg-gray-900 border border-white/10 rounded-xl px-2.5 py-2 text-[11px] text-neutral-300">
+              <option value="all">Broadcast All Profiles</option>
+              <option value="free">Free Accounts Only</option>
+              <option value="premium">VIP Pro Members Only</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[9.5px] font-bold text-neutral-400 uppercase tracking-widest">Direct Push Notification Body Snippet</label>
+            <textarea id="broadcaster-body" placeholder="e.g. Server notice: Scheduled Android optimization at midnight." class="bg-gray-900 border border-white/10 rounded-xl p-2.5 text-[11px] min-h-16 focus:outline-none"></textarea>
+          </div>
+
+          <button id="btn-save-push-broadcast" class="w-full py-2 bg-gradient-to-r from-yellow-500 to-amber-600 text-slate-950 font-extrabold rounded-xl text-center active:scale-95 transition-transform uppercase tracking-wider text-[11px]">
+            <i class="fa-solid fa-rss mr-1 text-sm"></i> Deploy System Push Alert
+          </button>
+        </div>
+      </div>
+
+      <!-- Realtime server diagnostics log terminal feed -->
+      <div class="glass-dark p-5 rounded-[24px] space-y-3 flex-1 flex flex-col min-h-60 max-h-[360px]">
+        <div class="flex justify-between items-center pb-2 border-b border-white/5">
+          <h3 class="space-grotesk font-extrabold text-xs text-neutral-300 flex items-center gap-1"><i class="fa-solid fa-rectangle-terminal text-emerald-400 text-[11px]"></i> Kernel Audit Console</h3>
+          <div class="flex items-center gap-1">
+            <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+            <span class="text-[8.5px] text-[#4ea073] uppercase font-bold font-mono">Telemetry Active</span>
+          </div>
+        </div>
+
+        <div class="flex-1 bg-black/60 border border-white/5 rounded-xl p-3 text-[10.5px] font-mono text-emerald-300 overflow-y-auto space-y-1.5 leading-tight" id="admin-log-terminal">
+          <div>[12:00:00] Admin Telemetry system ready.</div>
+          <div>[12:00:00] Standing server sync online. awaiting queries...</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="w-full py-6 mt-6 border-t border-white/5 bg-gray-950/20 text-center text-xs text-neutral-500">
+    Designed using Premium Glassmorphism and Android UI system assets. Real Firebase real-time synchronizor integrated.
+  </footer>
+
+  <!-- Admin configuration javascript file -->
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

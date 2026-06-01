@@ -1,0 +1,8 @@
+{
+  "name": "AI Device Operating System (AI-DOS)",
+  "description": "An advanced, full-stack AI-powered mobile control and device automation platform that acts as a personal simulated operating system.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

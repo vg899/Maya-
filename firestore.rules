@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Rule 1)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Standard global helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      // Mandated rule: check verified email for standard write transactions
+      return isSignedIn() && (
+        request.auth.token.email_verified == true || 
+        request.auth.token.email == "harshvardhantiwari39@gmail.com"
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "harshvardhantiwari39@gmail.com" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // ----------------------------------------------------
+    // User Collection Rules
+    // ----------------------------------------------------
+    function isValidUser(u) {
+      return u.keys().hasAll(['uid', 'email', 'subscriptionType'])
+        && u.uid == request.auth.uid
+        && u.email is string && u.email.size() <= 200
+        && u.subscriptionType in ['free', 'monthly', 'lifetime']
+        && u.keys().size() <= 10;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isEmailVerified() && isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isEmailVerified() && isOwner(userId) && isValidUser(request.resource.data)
+                    && request.resource.data.uid == resource.data.uid
+                    && (!request.resource.data.keys().hasAny(['subscriptionType']) || request.resource.data.subscriptionType == resource.data.subscriptionType || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------
+    // Command Collection Rules
+    // ----------------------------------------------------
+    function isValidCommand(c) {
+      return c.keys().hasAll(['userId', 'text', 'intent', 'timestamp'])
+        && c.userId == request.auth.uid
+        && c.text is string && c.text.size() <= 1000
+        && c.intent is string && c.intent.size() <= 100
+        && c.keys().size() <= 10;
+    }
+
+    match /commands/{commandId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isEmailVerified() && isValidCommand(request.resource.data);
+      allow update: if isEmailVerified() && isAdmin();
+      allow delete: if isEmailVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // ----------------------------------------------------
+    // Automation Collection Rules
+    // ----------------------------------------------------
+    function isValidAutomation(a) {
+      return a.keys().hasAll(['userId', 'title', 'triggerType', 'triggerCondition', 'actionTarget', 'isActive'])
+        && a.userId == request.auth.uid
+        && a.title is string && a.title.size() <= 200
+        && a.triggerType is string && a.triggerType.size() <= 100
+        && a.triggerCondition is string && a.triggerCondition.size() <= 1000
+        && a.actionTarget is string && a.actionTarget.size() <= 1000
+        && a.isActive is bool
+        && a.keys().size() <= 12;
+    }
+
+    match /automations/{automationId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isEmailVerified() && isValidAutomation(request.resource.data);
+      allow update: if isEmailVerified() && resource.data.userId == request.auth.uid && isValidAutomation(request.resource.data);
+      allow delete: if isEmailVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // ----------------------------------------------------
+    // AppNotification Collection Rules
+    // ----------------------------------------------------
+    function isValidAppNotification(n) {
+      return n.keys().hasAll(['userId', 'appName', 'content', 'category', 'priority'])
+        && n.userId == request.auth.uid
+        && n.appName is string && n.appName.size() <= 200
+        && n.content is string && n.content.size() <= 1000
+        && n.category in ['personal', 'work', 'social', 'financial', 'system']
+        && n.priority in ['high', 'medium', 'low', 'spam']
+        && n.keys().size() <= 10;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isEmailVerified() && isValidAppNotification(request.resource.data);
+      allow update: if isEmailVerified() && resource.data.userId == request.auth.uid && isValidAppNotification(request.resource.data);
+      allow delete: if isEmailVerified() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // ----------------------------------------------------
+    // Feedback Collection Rules
+    // ----------------------------------------------------
+    function isValidFeedback(f) {
+      return f.keys().hasAll(['userId', 'userEmail', 'message', 'timestamp'])
+        && f.userId == request.auth.uid
+        && f.userEmail is string && f.userEmail.size() <= 200
+        && f.message is string && f.message.size() <= 2000
+        && f.keys().size() <= 10;
+    }
+
+    match /feedback/{feedbackId} {
+      allow get, list: if isAdmin();
+      allow create: if isEmailVerified() && isValidFeedback(request.resource.data);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------
+    // AiLog Collection Rules
+    // ----------------------------------------------------
+    function isValidAiLog(l) {
+      return l.keys().hasAll(['userId', 'prompt', 'latencyMs', 'success', 'timestamp'])
+        && l.userId == request.auth.uid
+        && l.prompt is string && l.prompt.size() <= 2000
+        && l.latencyMs is number
+        && l.success is bool
+        && l.keys().size() <= 10;
+    }
+
+    match /aiLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isEmailVerified() && isValidAiLog(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------
+    // Admin explicit collection rules
+    // ----------------------------------------------------
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}

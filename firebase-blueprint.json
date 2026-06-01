@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile, configuration, subscription status, and permission grants.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique identifier of the user matching request.auth.uid"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User profile readable name"
+        },
+        "subscriptionType": {
+          "type": "string",
+          "enum": ["free", "monthly", "lifetime"],
+          "description": "Subscription tier of the user"
+        },
+        "permissions": {
+          "type": "object",
+          "description": "Grant states for various Android-equivalent permissions"
+        },
+        "preferences": {
+          "type": "object",
+          "description": "User custom language preferences and AI tuning"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["uid", "email", "subscriptionType"]
+    },
+    "Command": {
+      "title": "Command",
+      "description": "User voice or text commands sent to AI-DOS.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "User identifier who executed the command"
+        },
+        "text": {
+          "type": "string",
+          "description": "Full text of the voice or text command"
+        },
+        "intent": {
+          "type": "string",
+          "description": "AI predicted intent action category"
+        },
+        "response": {
+          "type": "string",
+          "description": "AI response or action summary feedback"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "failed", "pending"],
+          "description": "Execution safety status of command"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server authenticated execution timestamp"
+        }
+      },
+      "required": ["userId", "text", "intent", "timestamp"]
+    },
+    "Automation": {
+      "title": "Automation",
+      "description": "Automated system rules created by the user or recommended by AI.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "User who owns the automation rule"
+        },
+        "title": {
+          "type": "string",
+          "description": "Name or title of automation rule"
+        },
+        "triggerType": {
+          "type": "string",
+          "description": "Conditional trigger, e.g., battery, schedule, location"
+        },
+        "triggerCondition": {
+          "type": "string",
+          "description": "Exact variable check, e.g. 'battery < 20%'"
+        },
+        "actionTarget": {
+          "type": "string",
+          "description": "Action executed when triggered"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Toggled on/off state"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Rule generation timestamp"
+        }
+      },
+      "required": ["userId", "title", "triggerType", "triggerCondition", "actionTarget", "isActive"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Notification records captured and analyzed by Screen/Notification Intelligence.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Target user context"
+        },
+        "appName": {
+          "type": "string",
+          "description": "Origin application name"
+        },
+        "content": {
+          "type": "string",
+          "description": "Body snippet of notification"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["personal", "work", "social", "financial", "system"],
+          "description": "AI classified notification category"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "spam"],
+          "description": "Urgency and categorization analysis"
+        },
+        "voiceReadSubject": {
+          "type": "string",
+          "description": "Synthesized read-out summary"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Arrival timestamp"
+        }
+      },
+      "required": ["userId", "appName", "content", "category", "priority"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Customer comments and feature requests filed to the admin console.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Identifier of the sender"
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Sender email contact address"
+        },
+        "message": {
+          "type": "string",
+          "description": "Descriptive message or bug report details"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Submission time"
+        }
+      },
+      "required": ["userId", "userEmail", "message", "timestamp"]
+    },
+    "AiLog": {
+      "title": "AiLog",
+      "description": "Diagnostic telemetry for admin audit tracking of Gemini LLM interactions.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Context user executing query"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Submitted prompt segment"
+        },
+        "latencyMs": {
+          "type": "number",
+          "description": "Response generation duration"
+        },
+        "success": {
+          "type": "boolean",
+          "description": "Operation completion status"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Audit logging timestamp"
+        }
+      },
+      "required": ["userId", "prompt", "latencyMs", "success", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Durable private user profile, settings, and subscription plans."
+    },
+    "/commands/{commandId}": {
+      "schema": "Command",
+      "description": "AI voice and controller instructions history tracker."
+    },
+    "/automations/{automationId}": {
+      "schema": "Automation",
+      "description": "Device trigger conditions and direct conditional macro items."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "AppNotification",
+      "description": "Active system and app notifications parsed and read by AI OS."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "Direct customer bug sheets and comments submitted to admin dashboard."
+    },
+    "/aiLogs/{logId}": {
+      "schema": "AiLog",
+      "description": "Diagnostic telemetry analytics tracked for premium accounting audit."
+    }
+  }
+}
